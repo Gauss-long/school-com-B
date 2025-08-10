@@ -1,0 +1,22 @@
+传统
+python prep_audio.py --in_root "附件六：训练数据" --out_root data/wav16k
+python extract_features.py --wav_root data/wav16k --out_root data/features --n_mels 128 --add_2ddct --bins_per_octave 96 --cqcc_ceps 48 --use_wavlm --wavlm_model models/wavlm-base-plus --wavlm_layers 6 12 --wavlm_max_sec 20 --device cuda
+python train_eval.py --feat_root data/features --meta_csv meta.csv --out_dir runs/exp1 --models LR LinearSVM XGB MLP --cv_strategy sgkf --cv_folds 3 --cv_safe --report_group_macro --seed 42
+
+
+python val.py --team_id T1234 --model_path runs/exp1/final_model.joblib --val_dir val_music --device cuda --verbose
+
+
+CNN
+//特征提取
+python extract_features_cnn.py --wav_root data/wav16k --out_root data/features_cnn --n_mels 128 --n_fft 1024 --hop 256 --window_sec 4 --stride_sec 2 --fmin 20 --fmax 8000 --min_frames 128
+
+//原速训练
+python train_cnn.py --feat_root data/features_cnn --meta_csv meta.csv --out_dir runs/exp2 --cv_strategy sgkf --cv_folds 3 --cv_safe --epochs 30 --batch_size 32 --lr 1e-3 --weight_decay 1e-4 --specaugment_p 0.5 --agg mean --seed 42
+//加速训练
+python train_cnn.py --feat_root data/features_cnn --meta_csv meta.csv --out_dir runs/exp2 --cv_strategy sgkf --cv_folds 3 --cv_safe --epochs 30 --batch_size 32 --lr 1e-3 --weight_decay 1e-4 --specaugment_p 0.5 --agg mean --seed 42 --num_workers 2 --prefetch_factor 2 --amp
+
+python val_cnn.py --team_id T1234 --model_path runs/exp2/final_cnn.pt --in_dir val_music --device cuda
+
+
+

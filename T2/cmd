@@ -1,0 +1,5 @@
+//单首
+python score.py "D:\music\demo.wav" --report out\demo_report.md --figs out\figs
+
+//目录
+python score.py ./dataset --report out/batch.md --figs out/figs
